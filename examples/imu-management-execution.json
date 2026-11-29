@@ -1,0 +1,40 @@
+{
+  "schema": "zelux.studio-imu-management/v1",
+  "available": true,
+  "catalog": {},
+  "runtime": null,
+  "pending_restart": null,
+  "sensor": {},
+  "simulated": false,
+  "ready": false,
+  "restart_safe": false,
+  "age_s": null,
+  "error": "",
+  "calibration": "robotd-managed",
+  "mount_calibration": {
+    "status": "unknown",
+    "correction_wxyz": null,
+    "method": null
+  },
+  "execution": {
+    "profile": "hd1910-walk-v2",
+    "policy_enabled": false,
+    "state": "fault",
+    "fault": "feedback unavailable; explicit confirmation required",
+    "action_scale": 1,
+    "head_lowpass": 0.5,
+    "legs_lowpass": 0.7,
+    "driver": {
+      "contract": "hd1910-native-ram-v1",
+      "speed_steps_per_count": 50,
+      "armed": false,
+      "restore_pending": true,
+      "required_p_register": 50,
+      "required_p": 5,
+      "required_d": 0,
+      "required_torque_limit": 1000
+    },
+    "battery_raw_v": 8.1,
+    "battery_age_ms": 20
+  }
+}

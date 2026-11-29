@@ -7,6 +7,7 @@ Studio、Device Agent、驱动包和固件包之间的公共契约，当前版�
 - `schemas/firmware-manifest.schema.json`：外设固件包清单；
 - `schemas/robotd-imu.schema.json`：robotd 与设备管理层之间的 IMU 数据契约；
 - `schemas/imu-management.schema.json`：Studio IMU 管理状态；命令见 `examples/imu-management-commands.json`。型号目录来自 robotctl，客户端不复制轴向定义；
+  协议 1.8.0 增加可选只读 execution 诊断，语义见 `docs/policy-execution.md`，旧状态缺失该字段仍合法；
 - `schemas/fan-inventory.schema.json`：风扇实例清单；单/多风扇由 `instances` 数组表达，同一型号通过 `driver_id` 复用；
 - `schemas/fan-socket.schema.json`：Device Agent 与 root 风扇服务的版本化 JSON 行协议；示例见 `examples/fan-socket-commands.json`；
 - `schemas/fan-pwm-setup.schema.json`：Studio/Device Agent 的物理 PWM 引脚配置流程；逻辑 pin ID、逐引脚 readiness、预览、确认应用与重启状态，不接受任意路径或命令；

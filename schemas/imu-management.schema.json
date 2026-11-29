@@ -14,6 +14,7 @@
     "mount_calibration"
   ],
   "properties": {
+    "execution": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/policyExecution"}]},
     "schema": {
       "const": "zelux.studio-imu-management/v1"
     },
@@ -77,6 +78,125 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "policyExecution": {
+      "type": "object",
+      "required": [
+        "profile",
+        "policy_enabled",
+        "state",
+        "fault",
+        "action_scale",
+        "head_lowpass",
+        "legs_lowpass",
+        "driver",
+        "battery_raw_v",
+        "battery_age_ms"
+      ],
+      "properties": {
+        "profile": {
+          "type": "string"
+        },
+        "policy_enabled": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "limp",
+            "homing",
+            "holding",
+            "policy",
+            "fault"
+          ]
+        },
+        "fault": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action_scale": {
+          "type": "number"
+        },
+        "head_lowpass": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "legs_lowpass": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "battery_raw_v": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "battery_age_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "driver": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "contract",
+                "speed_steps_per_count",
+                "armed",
+                "restore_pending",
+                "required_p_register",
+                "required_p",
+                "required_d",
+                "required_torque_limit"
+              ],
+              "properties": {
+                "contract": {
+                  "type": "string"
+                },
+                "speed_steps_per_count": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "armed": {
+                  "type": "boolean"
+                },
+                "restore_pending": {
+                  "type": "boolean"
+                },
+                "required_p_register": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "required_p": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "required_d": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "required_torque_limit": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
     "imuConfig": {
       "type": "object",
       "required": [
