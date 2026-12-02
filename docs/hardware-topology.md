@@ -1,0 +1,36 @@
+# Hardware topology API v1
+
+`hardware.op` uses the existing authenticated Agent command channel. Board identity is detected
+from the actual DT by the device; a client cannot select or override it. `manual` denotes pending
+acceptance, not manual identity selection. Unknown/conflicting/unreadable identity refuses new wiring.
+
+- `status` / `catalog`: return `hardware.board`, D1 catalog, logical topology, revision, resolved
+  routes, binding errors and pending-operation status. This is read-only and never exports PWM.
+- `preview`, `request={topology, fan?, electrical_confirmed?}`: validate against
+  `schemas/hardware-topology.schema.json` and current resources. `fan` is only needed for a new
+  instance: name, boolean active_low, integer period_ns (1000..10000000), pulses_per_rev (1..16).
+  Binding requires electrical_confirmed=true. Return a plan and one-use token valid for 120s.
+- `apply`, `token`, `confirm=true`: recompute identity/config/inventory and refuse stale tokens.
+  Back up topology and journal the cross-service operation. Newly created fans remain disabled.
+  Existing fans can only be associated without hardware parameter changes. Removing an active
+  binding is refused. Returns outputs_enabled=false (this operation enables no new outputs;
+  previously running, identically-associated fans are not stopped).
+- `save_draft`, `request`: save a non-executable draft, including on unknown boards.
+- `pwm_preview` / `pwm_apply` / `pwm_rollback`: topology + device_id derive the J7 pin, never accept
+  arbitrary host resource IDs. Apply forwards the setup preview token and confirm=true to the
+  existing restricted helper. The response retains that helper's `preview` / `result` envelope.
+  No automatic reboot; active overlays cannot be rolled back online.
+- `reconcile`: read service inventory after an ambiguous write. Clears the journal only if commit
+  is already recorded or all candidate-created instances are absent; otherwise preserve evidence.
+  It never replays a write. Residual disabled, unbound fans may be removed explicitly in the fan UI.
+
+Important errors: denied, invalid_topology, not_ready, mapping_mismatch, resource_busy,
+stale_revision, outcome_unknown, unavailable. Existing service errors retain their service code.
+No operation enables a robot policy, changes UART, writes servo EEPROM or performs motion.
+`hat-profile.schema.json`, `hardware-topology.schema.json` and `hardware-api.schema.json`
+define catalog, logical input and command/state envelopes. The topology schema rejects board_id
+in client input; saved server metadata is not a client request. `fan.topology_blocked` reports
+restart validation failures without changing the desired inventory or claiming physical power-off.
+Logical topology is independent of Linux PWM/GPIO numbering. Fan inventory remains the sole
+parameter truth and fanctl remains the sole PWM owner. Existing direct configurations are not
+auto-associated. Custom wiring and C1 are not supported by v1.

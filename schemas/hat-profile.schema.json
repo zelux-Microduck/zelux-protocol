@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.zelux.example/hat-profile/v1/schema.json",
+  "title": "Read-only HAT catalog profile, no host Linux resource numbers",
+  "type": "object",
+  "required": ["schema", "id", "brand", "model", "hardware_revision", "version", "evidence", "upstream", "connectors"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "zelux.hat-profile/v1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "brand": {"type": "string", "minLength": 1}, "model": {"type": "string", "minLength": 1},
+    "hardware_revision": {"type": "string", "minLength": 1}, "version": {"type": "integer", "minimum": 1},
+    "evidence": {"type": "string", "minLength": 1},
+    "upstream": {
+      "type": "object", "required": ["reference", "header", "pins"], "additionalProperties": false,
+      "properties": {"reference": {"type": "string"}, "header": {"const": "main-40pin"}, "pins": {"const": 40}}
+    },
+    "connectors": {
+      "type": "object", "required": ["J7"], "additionalProperties": false,
+      "properties": {
+        "J5": {"$ref": "#/$defs/i2cConnector"},
+        "J6": {"allOf": [{"$ref": "#/$defs/gpioConnector"}, {"properties": {"signals": {"properties": {
+          "io1": {"const": {"connector_pin": 3, "header_pin": 7}},
+          "io2": {"const": {"connector_pin": 4, "header_pin": 29}}
+        }}}}]},
+        "J8": {"allOf": [{"$ref": "#/$defs/gpioConnector"}, {"properties": {"signals": {"properties": {
+          "io1": {"const": {"connector_pin": 3, "header_pin": 19}},
+          "io2": {"const": {"connector_pin": 4, "header_pin": 23}}
+        }}}}]},
+        "J7": {
+        "type": "object", "required": ["usage", "signals", "electrical"], "additionalProperties": false,
+        "properties": {
+          "usage": {"const": ["fan-pwm-with-optional-tach"]}, "electrical": {"type": "string", "minLength": 1},
+          "signals": {"const": {"ground": {"connector_pin": 1}, "supply": {"connector_pin": 2, "volts": 3.3},
+            "tach": {"connector_pin": 3, "header_pin": 24}, "pwm": {"connector_pin": 4, "header_pin": 21}}}
+        }
+      }}
+    }
+  },
+  "allOf": [{"if": {"properties": {"version": {"minimum": 2}}},
+    "then": {"properties": {"connectors": {"required": ["J5", "J6", "J7", "J8"]}}}}],
+  "$defs": {
+    "i2cConnector": {
+      "type": "object", "required": ["usage", "signals", "electrical"], "additionalProperties": false,
+      "properties": {
+        "usage": {"const": ["i2c"]}, "electrical": {"type": "string", "minLength": 1},
+        "signals": {"const": {"ground": {"connector_pin": 1}, "supply": {"connector_pin": 2, "volts": 3.3},
+          "sda": {"connector_pin": 3, "header_pin": 3}, "scl": {"connector_pin": 4, "header_pin": 5}}}
+      }
+    },
+    "gpioConnector": {
+      "type": "object", "required": ["usage", "signals", "electrical"], "additionalProperties": false,
+      "properties": {
+        "usage": {"const": ["gpio-pair"]}, "electrical": {"type": "string", "minLength": 1},
+        "signals": {
+          "type": "object", "required": ["ground", "supply", "io1", "io2"], "additionalProperties": false,
+          "properties": {
+            "ground": {"const": {"connector_pin": 1}}, "supply": {"const": {"connector_pin": 2, "volts": 3.3}},
+            "io1": {"type": "object"}, "io2": {"type": "object"}
+          }
+        }
+      }
+    }
+  }
+}

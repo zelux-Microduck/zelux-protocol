@@ -35,6 +35,7 @@
         "error": {"type": "string"}, "code": {"type": "string"},
         "pong": {"type": "boolean"}, "inventory": {"type": "object", "required": ["schema", "mode", "default_pct", "curve", "instances"]},
         "items": {"type": "array"}, "instance": {"type": "object"},
+        "topology_blocked": {"type": "object", "additionalProperties": {"type": "string"}},
         "deleted": {"type": "boolean"}, "released": {"type": "array", "items": {"type": "object", "required": ["resource", "stopped", "unexported"], "properties": {"resource": {"type": "string"}, "stopped": {"type": "boolean"}, "unexported": {"type": "boolean"}}}},
         "mode": {"enum": ["auto", "manual"]}, "temp": {"type": ["number", "null"]},
         "pct": {"type": "integer", "minimum": 0, "maximum": 100}, "curve": {"type": "array"},

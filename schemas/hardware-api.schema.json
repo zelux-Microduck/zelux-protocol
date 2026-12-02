@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.zelux.example/hardware-api/v1/schema.json",
+  "title": "Hardware command and detected Board state",
+  "oneOf": [{"$ref": "#/$defs/request"}, {"$ref": "#/$defs/response"}],
+  "$defs": {
+    "request": {
+      "type": "object", "required": ["module", "op"], "additionalProperties": false,
+      "properties": {
+        "module": {"const": "hardware"},
+        "op": {"enum": ["status", "catalog", "preview", "apply", "save_draft", "reconcile", "pwm_preview", "pwm_apply", "pwm_rollback"]},
+        "request": {
+          "type": "object", "required": ["topology"], "additionalProperties": false,
+          "properties": {
+            "topology": {"$ref": "https://schemas.zelux.example/hardware-topology/v1/schema.json"}, "electrical_confirmed": {"type": "boolean"},
+            "fan": {"type": "object", "additionalProperties": false, "properties": {
+              "name": {"type": "string", "minLength": 1, "maxLength": 64}, "active_low": {"type": ["boolean", "null"]},
+              "period_ns": {"type": "integer", "minimum": 1000, "maximum": 10000000},
+              "pulses_per_rev": {"type": "integer", "minimum": 1, "maximum": 16}
+            }}
+          }
+        },
+        "topology": {"$ref": "https://schemas.zelux.example/hardware-topology/v1/schema.json"},
+        "device_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+        "token": {"type": "string", "maxLength": 128}, "confirm": {"type": "boolean"}
+      },
+      "allOf": [
+        {"if": {"properties": {"op": {"enum": ["preview", "save_draft"]}}}, "then": {"required": ["request"]}},
+        {"if": {"properties": {"op": {"enum": ["apply", "pwm_apply"]}}}, "then": {"required": ["token", "confirm"], "properties": {"confirm": {"const": true}}}},
+        {"if": {"properties": {"op": {"const": "pwm_rollback"}}}, "then": {"required": ["confirm"], "properties": {"confirm": {"const": true}}}},
+        {"if": {"properties": {"op": {"enum": ["pwm_preview", "pwm_apply", "pwm_rollback"]}}}, "then": {"required": ["device_id"]}}
+      ]
+    },
+    "board": {
+      "type": "object", "required": ["state", "id", "name", "status", "compatible", "fingerprint"],
+      "properties": {
+        "state": {"enum": ["recognized", "acceptance_pending", "unknown_board", "identity_unavailable", "ambiguous_identity", "identity_mismatch"]},
+        "id": {"type": ["string", "null"]}, "name": {"type": "string"}, "status": {"type": "string"},
+        "compatible": {"type": "array", "items": {"type": "string"}}, "fingerprint": {"type": "string"}
+      }
+    },
+    "response": {
+      "type": "object", "required": ["ok"], "properties": {
+        "ok": {"type": "boolean"}, "code": {"type": "string"}, "error": {"type": "string"},
+        "token": {"type": "string"}, "plan": {"type": "object"},
+        "hardware": {"type": "object", "required": ["board", "topology", "revision", "resolved"], "properties": {
+          "board": {"$ref": "#/$defs/board"}, "topology": {"$ref": "https://schemas.zelux.example/hardware-topology/v1/schema.json"},
+          "revision": {"type": "string"}, "resolved": {"type": "array", "items": {"type": "object", "required": ["device_id", "pwm_pin_id", "signals", "electrical"]}}
+        }}
+      }
+    }
+  }
+}

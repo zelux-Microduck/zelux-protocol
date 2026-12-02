@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.zelux.example/hardware-topology/v1/schema.json",
+  "title": "HAT logical topology input (Board identity is server-owned)",
+  "type": "object",
+  "required": ["schema", "hats", "bindings"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "zelux.hardware-topology/v1"},
+    "hats": {"type": "array", "maxItems": 1, "items": {"$ref": "#/$defs/hat"}},
+    "bindings": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/binding"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+    "hat": {
+      "type": "object", "required": ["id", "profile_id", "upstream"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 64},
+        "profile_id": {"const": "elec-rpi-robot-hat-d1"},
+        "upstream": {"const": {"board_header": "main-40pin", "wiring": "standard"}}
+      }
+    },
+    "binding": {
+      "type": "object", "required": ["device_id", "hat_id", "connector", "usage", "tach"], "additionalProperties": false,
+      "properties": {
+        "device_id": {"$ref": "#/$defs/id"}, "hat_id": {"$ref": "#/$defs/id"},
+        "connector": {"const": "J7"}, "usage": {"const": "fan-pwm-with-optional-tach"}, "tach": {"type": "boolean"}
+      }
+    }
+  }
+}
