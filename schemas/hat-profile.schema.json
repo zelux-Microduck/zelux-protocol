@@ -15,6 +15,13 @@
       "type": "object", "required": ["reference", "header", "pins"], "additionalProperties": false,
       "properties": {"reference": {"type": "string"}, "header": {"const": "main-40pin"}, "pins": {"const": 40}}
     },
+    "speaker": {
+      "const": {
+        "codec": "tlv320aic3104", "amplifier": "pam8406d", "output": "line",
+        "i2c": {"address": 24, "sda": 3, "scl": 5},
+        "i2s": {"bclk": 12, "wclk": 35, "host_out": 40, "host_in": 38}
+      }
+    },
     "connectors": {
       "type": "object", "required": ["J7"], "additionalProperties": false,
       "properties": {
@@ -38,7 +45,8 @@
     }
   },
   "allOf": [{"if": {"properties": {"version": {"minimum": 2}}},
-    "then": {"properties": {"connectors": {"required": ["J5", "J6", "J7", "J8"]}}}}],
+    "then": {"properties": {"connectors": {"required": ["J5", "J6", "J7", "J8"]}}}},
+    {"if": {"properties": {"version": {"minimum": 3}}}, "then": {"required": ["speaker"]}}],
   "$defs": {
     "i2cConnector": {
       "type": "object", "required": ["usage", "signals", "electrical"], "additionalProperties": false,

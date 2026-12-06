@@ -8,7 +8,9 @@
       "type": "object", "required": ["module", "op"], "additionalProperties": false,
       "properties": {
         "module": {"const": "hardware"},
-        "op": {"enum": ["status", "catalog", "preview", "apply", "save_draft", "reconcile", "pwm_preview", "pwm_apply", "pwm_rollback"]},
+        "op": {"enum": ["status", "catalog", "preview", "apply", "save_draft", "reconcile", "pwm_preview", "pwm_apply", "pwm_rollback", "speaker_status", "speaker_volume", "speaker_mute", "speaker_test"]},
+        "volume": {"type": "integer", "minimum": 0, "maximum": 100},
+        "muted": {"type": "boolean"},
         "request": {
           "type": "object", "required": ["topology"], "additionalProperties": false,
           "properties": {
@@ -24,11 +26,18 @@
         "device_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
         "token": {"type": "string", "maxLength": 128}, "confirm": {"type": "boolean"}
       },
+      "dependentSchemas": {
+        "volume": {"properties": {"op": {"const": "speaker_volume"}}},
+        "muted": {"properties": {"op": {"const": "speaker_mute"}}}
+      },
       "allOf": [
         {"if": {"properties": {"op": {"enum": ["preview", "save_draft"]}}}, "then": {"required": ["request"]}},
         {"if": {"properties": {"op": {"enum": ["apply", "pwm_apply"]}}}, "then": {"required": ["token", "confirm"], "properties": {"confirm": {"const": true}}}},
         {"if": {"properties": {"op": {"const": "pwm_rollback"}}}, "then": {"required": ["confirm"], "properties": {"confirm": {"const": true}}}},
-        {"if": {"properties": {"op": {"enum": ["pwm_preview", "pwm_apply", "pwm_rollback"]}}}, "then": {"required": ["device_id"]}}
+        {"if": {"properties": {"op": {"enum": ["pwm_preview", "pwm_apply", "pwm_rollback"]}}}, "then": {"required": ["device_id"]}},
+        {"if": {"properties": {"op": {"const": "speaker_volume"}}}, "then": {"required": ["volume"], "propertyNames": {"enum": ["module", "op", "volume"]}}},
+        {"if": {"properties": {"op": {"const": "speaker_mute"}}}, "then": {"required": ["muted"], "propertyNames": {"enum": ["module", "op", "muted"]}}},
+        {"if": {"properties": {"op": {"enum": ["speaker_status", "speaker_test"]}}}, "then": {"propertyNames": {"enum": ["module", "op"]}}}
       ]
     },
     "board": {
@@ -42,6 +51,18 @@
     "response": {
       "type": "object", "required": ["ok"], "properties": {
         "ok": {"type": "boolean"}, "code": {"type": "string"}, "error": {"type": "string"},
+        "speaker": {
+          "type": "object", "required": ["available"], "additionalProperties": false,
+          "properties": {
+            "available": {"type": "boolean"}, "reason": {"type": "string"},
+            "volume": {"type": ["integer", "null"], "minimum": 0, "maximum": 100},
+            "muted": {"type": "boolean"}, "line_balanced": {"type": "boolean"},
+            "can_test": {"type": "boolean"}, "test_played": {"const": true}
+          },
+          "if": {"properties": {"available": {"const": true}}},
+          "then": {"required": ["volume", "muted", "line_balanced", "can_test"]},
+          "else": {"required": ["reason"]}
+        },
         "token": {"type": "string"}, "plan": {"type": "object"},
         "hardware": {"type": "object", "required": ["board", "topology", "revision", "resolved"], "properties": {
           "board": {"$ref": "#/$defs/board"}, "topology": {"$ref": "https://schemas.zelux.example/hardware-topology/v1/schema.json"},

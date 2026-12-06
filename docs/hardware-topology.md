@@ -23,6 +23,17 @@ acceptance, not manual identity selection. Unknown/conflicting/unreadable identi
 - `reconcile`: read service inventory after an ambiguous write. Clears the journal only if commit
   is already recorded or all candidate-created instances are absent; otherwise preserve evidence.
   It never replays a write. Residual disabled, unbound fans may be removed explicitly in the fan UI.
+- `speaker_status`: reads the D1 HAT output mixer on Orange Pi Zero 3W with a standard,
+  applied HAT topology and an existing AIC3104 ALSA card. Returns `speaker.available` and
+  a reason if unavailable. Volume is null if the channels disagree.
+- `speaker_volume`: accepts integer `volume` from 0 through 100. Zero mutes the output and
+  retains the prior volume. Positive values set PCM gain and preserve the mute state.
+- `speaker_mute`: accepts boolean `muted` and controls the Line output switch. Both mixer
+  writes return readback. These operations adjust runtime ALSA state.
+- `speaker_test`: plays a 1.36-second stereo chime through the AIC3104 using the current mixer
+  state. Three ascending notes ramp from 8% to 20% of PCM full scale. Both channels carry the
+  same signal so the D1 right-channel speaker terminal receives each note. `test_played` reports
+  successful PCM playback; audible output requires confirmation at the robot.
 
 Important errors: denied, invalid_topology, not_ready, mapping_mismatch, resource_busy,
 stale_revision, outcome_unknown, unavailable. Existing service errors retain their service code.
