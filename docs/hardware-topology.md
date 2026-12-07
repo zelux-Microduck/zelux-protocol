@@ -26,6 +26,12 @@ acceptance, not manual identity selection. Unknown/conflicting/unreadable identi
 - `speaker_status`: reads the D1 HAT output mixer on Orange Pi Zero 3W with a standard,
   applied HAT topology and an existing AIC3104 ALSA card. Returns `speaker.available` and
   a reason if unavailable. Volume is null if the channels disagree.
+  On supported systems, applying a standard D1 mount also requests speaker setup. The
+  image service reads the committed topology and prepares the codec for that board.
+  While playback is unavailable, the optional `speaker.deployment` field reports
+  `queued`, `preparing`, `reboot_required` or `error`. The operator controls the reboot.
+- `speaker_retry`: requests another setup attempt for the applied D1 after a deployment
+  error. Takes no parameters and returns the speaker state.
 - `speaker_volume`: accepts integer `volume` from 0 through 100. Zero mutes the output and
   retains the prior volume. Positive values set PCM gain and preserve the mute state.
 - `speaker_mute`: accepts boolean `muted` and controls the Line output switch. Both mixer
