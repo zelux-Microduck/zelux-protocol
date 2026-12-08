@@ -9,7 +9,7 @@
     "id": {"type": "string", "pattern": "^zelux\\.[a-z0-9_-]+\\.[a-z0-9_.-]+$"},
     "name": {"type": "string", "minLength": 1},
     "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+].*)?$"},
-    "device_class": {"enum": ["servo", "tof", "camera", "fan", "imu"]},
+    "device_class": {"enum": ["servo", "tof", "camera", "fan", "imu", "speaker"]},
     "driver_api": {"type": "string"},
     "agent": {"type": "string"},
     "platforms": {"type": "array", "items": {"type": "object"}},

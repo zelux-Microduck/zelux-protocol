@@ -41,6 +41,10 @@ acceptance, not manual identity selection. Unknown/conflicting/unreadable identi
   same signal so the D1 right-channel speaker terminal receives each note. `test_played` reports
   successful PCM playback; audible output requires confirmation at the robot.
 
+The applied HAT determines the Agent's speaker driver. Studio's test tone, music skills
+and device TTS use its playback device. An unavailable mounted speaker reports an error.
+With no speaker mounted, music and TTS retain the system's default output.
+
 Important errors: denied, invalid_topology, not_ready, mapping_mismatch, resource_busy,
 stale_revision, outcome_unknown, unavailable. Existing service errors retain their service code.
 No operation enables a robot policy, changes UART, writes servo EEPROM or performs motion.
