@@ -23,50 +23,65 @@
       }
     },
     "connectors": {
-      "type": "object", "required": ["J7"], "additionalProperties": false,
-      "properties": {
-        "J5": {"$ref": "#/$defs/i2cConnector"},
-        "J6": {"allOf": [{"$ref": "#/$defs/gpioConnector"}, {"properties": {"signals": {"properties": {
-          "io1": {"const": {"connector_pin": 3, "header_pin": 7}},
-          "io2": {"const": {"connector_pin": 4, "header_pin": 29}}
-        }}}}]},
-        "J8": {"allOf": [{"$ref": "#/$defs/gpioConnector"}, {"properties": {"signals": {"properties": {
-          "io1": {"const": {"connector_pin": 3, "header_pin": 19}},
-          "io2": {"const": {"connector_pin": 4, "header_pin": 23}}
-        }}}}]},
-        "J7": {
-        "type": "object", "required": ["usage", "signals", "electrical"], "additionalProperties": false,
-        "properties": {
-          "usage": {"const": ["fan-pwm-with-optional-tach"]}, "electrical": {"type": "string", "minLength": 1},
-          "signals": {"const": {"ground": {"connector_pin": 1}, "supply": {"connector_pin": 2, "volts": 3.3},
-            "tach": {"connector_pin": 3, "header_pin": 24}, "pwm": {"connector_pin": 4, "header_pin": 21}}}
-        }
-      }}
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+      "additionalProperties": {"$ref": "#/$defs/connector"}
     }
   },
-  "allOf": [{"if": {"properties": {"version": {"minimum": 2}}},
-    "then": {"properties": {"connectors": {"required": ["J5", "J6", "J7", "J8"]}}}},
-    {"if": {"properties": {"version": {"minimum": 3}}}, "then": {"required": ["speaker"]}}],
+  "if": {"properties": {"id": {"const": "elec-rpi-robot-hat-d1"}}},
+  "then": {
+    "properties": {"connectors": {"$ref": "#/$defs/d1Connectors"}},
+    "allOf": [
+      {"if": {"properties": {"version": {"minimum": 2}}},
+       "then": {"properties": {"connectors": {"required": ["J5", "J6", "J7", "J8"]}}}},
+      {"if": {"properties": {"version": {"minimum": 3}}}, "then": {"required": ["speaker"]}}
+    ]
+  },
   "$defs": {
-    "i2cConnector": {
-      "type": "object", "required": ["usage", "signals", "electrical"], "additionalProperties": false,
-      "properties": {
-        "usage": {"const": ["i2c"]}, "electrical": {"type": "string", "minLength": 1},
-        "signals": {"const": {"ground": {"connector_pin": 1}, "supply": {"connector_pin": 2, "volts": 3.3},
-          "sda": {"connector_pin": 3, "header_pin": 3}, "scl": {"connector_pin": 4, "header_pin": 5}}}
-      }
+    "headerSignal": {
+      "type": "object", "required": ["connector_pin", "header_pin"], "additionalProperties": false,
+      "properties": {"connector_pin": {"type": "integer", "minimum": 1}, "header_pin": {"type": "integer", "minimum": 1, "maximum": 40}}
     },
-    "gpioConnector": {
+    "connector": {
       "type": "object", "required": ["usage", "signals", "electrical"], "additionalProperties": false,
       "properties": {
-        "usage": {"const": ["gpio-pair"]}, "electrical": {"type": "string", "minLength": 1},
+        "electrical": {"type": "string", "minLength": 1},
+        "usage": {"type": "array"},
         "signals": {
-          "type": "object", "required": ["ground", "supply", "io1", "io2"], "additionalProperties": false,
+          "type": "object", "required": ["ground", "supply"], "maxProperties": 4,
           "properties": {
-            "ground": {"const": {"connector_pin": 1}}, "supply": {"const": {"connector_pin": 2, "volts": 3.3}},
-            "io1": {"type": "object"}, "io2": {"type": "object"}
-          }
+            "ground": {"type": "object", "required": ["connector_pin"], "additionalProperties": false,
+              "properties": {"connector_pin": {"type": "integer", "minimum": 1}}},
+            "supply": {"type": "object", "required": ["connector_pin", "volts"], "additionalProperties": false,
+              "properties": {"connector_pin": {"type": "integer", "minimum": 1}, "volts": {"type": "number", "exclusiveMinimum": 0}}}
+          },
+          "additionalProperties": {"$ref": "#/$defs/headerSignal"}
         }
+      },
+      "oneOf": [
+        {"properties": {"usage": {"const": ["fan-pwm-with-optional-tach"]}, "signals": {"required": ["pwm", "tach"]}}},
+        {"properties": {"usage": {"const": ["i2c"]}, "signals": {"required": ["sda", "scl"]}}},
+        {"properties": {"usage": {"const": ["gpio-pair"]}, "signals": {"required": ["io1", "io2"]}}}
+      ]
+    },
+    "d1Connectors": {
+      "type": "object", "required": ["J7"], "additionalProperties": false,
+      "patternProperties": {"^J[5-8]$": {"properties": {"signals": {"properties": {
+        "ground": {"const": {"connector_pin": 1}}, "supply": {"const": {"connector_pin": 2, "volts": 3.3}}
+      }}}}},
+      "properties": {
+        "J5": {"properties": {"usage": {"const": ["i2c"]}, "signals": {"properties": {
+          "sda": {"const": {"connector_pin": 3, "header_pin": 3}}, "scl": {"const": {"connector_pin": 4, "header_pin": 5}}
+        }}}},
+        "J6": {"properties": {"usage": {"const": ["gpio-pair"]}, "signals": {"properties": {
+          "io1": {"const": {"connector_pin": 3, "header_pin": 7}}, "io2": {"const": {"connector_pin": 4, "header_pin": 29}}
+        }}}},
+        "J7": {"properties": {"usage": {"const": ["fan-pwm-with-optional-tach"]}, "signals": {"properties": {
+          "tach": {"const": {"connector_pin": 3, "header_pin": 24}}, "pwm": {"const": {"connector_pin": 4, "header_pin": 21}}
+        }}}},
+        "J8": {"properties": {"usage": {"const": ["gpio-pair"]}, "signals": {"properties": {
+          "io1": {"const": {"connector_pin": 3, "header_pin": 19}}, "io2": {"const": {"connector_pin": 4, "header_pin": 23}}
+        }}}}
       }
     }
   }

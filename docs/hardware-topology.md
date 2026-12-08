@@ -4,7 +4,7 @@
 from the actual DT by the device; a client cannot select or override it. `manual` denotes pending
 acceptance, not manual identity selection. Unknown/conflicting/unreadable identity refuses new wiring.
 
-- `status` / `catalog`: return `hardware.board`, D1 catalog, logical topology, revision, resolved
+- `status` / `catalog`: return `hardware.board`, the installed HAT catalog, logical topology, revision, resolved
   routes, binding errors and pending-operation status. This is read-only and never exports PWM.
 - `preview`, `request={topology, fan?, electrical_confirmed?}`: validate against
   `schemas/hardware-topology.schema.json` and current resources. `fan` is only needed for a new
@@ -16,8 +16,9 @@ acceptance, not manual identity selection. Unknown/conflicting/unreadable identi
   binding is refused. Returns outputs_enabled=false (this operation enables no new outputs;
   previously running, identically-associated fans are not stopped).
 - `save_draft`, `request`: save a non-executable draft, including on unknown boards.
-- `pwm_preview` / `pwm_apply` / `pwm_rollback`: topology + device_id derive the J7 pin, never accept
-  arbitrary host resource IDs. Apply forwards the setup preview token and confirm=true to the
+- `pwm_preview` / `pwm_apply` / `pwm_rollback` resolve the binding selected by `device_id` in
+  the supplied or applied topology. The connector's profile and the detected board determine the PWM pin.
+  Apply forwards the setup preview token and confirm=true to the
   existing restricted helper. The response retains that helper's `preview` / `result` envelope.
   No automatic reboot; active overlays cannot be rolled back online.
 - `reconcile`: read service inventory after an ambiguous write. Clears the journal only if commit
@@ -54,4 +55,10 @@ in client input; saved server metadata is not a client request. `fan.topology_bl
 restart validation failures without changing the desired inventory or claiming physical power-off.
 Logical topology is independent of Linux PWM/GPIO numbering. Fan inventory remains the sole
 parameter truth and fanctl remains the sole PWM owner. Existing direct configurations are not
-auto-associated. Custom wiring and C1 are not supported by v1.
+auto-associated. Version 1 supports a standard 40-pin header connection.
+
+From protocol 1.12, a topology carries the installed HAT's `profile_id` and the connector key from
+that profile. Connector names can differ across profiles. A binding requires the declared
+`fan-pwm-with-optional-tach` usage and matching host capabilities. The catalog may also describe
+I²C and GPIO pairs for display. The D1 profile still validates its revision-specific connector
+set, schematic pin numbers, supply voltage and codec declaration.

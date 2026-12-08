@@ -8,13 +8,15 @@
     {"$ref": "#/$defs/response"}
   ],
   "$defs": {
+    "pinId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+      "description": "Logical pin ID from the detected board's mapped_pins."},
     "request": {
       "type": "object",
       "required": ["module", "op"],
       "properties": {
         "module": {"const": "fan"},
         "op": {"enum": ["pwm_setup_status", "pwm_setup_preview", "pwm_setup_apply", "pwm_setup_rollback"]},
-        "pin_id": {"enum": ["radxa-zero3w-pin21-pwm12-m1", "radxa-zero3w-pin24-pwm13-m1", "orangepi-zero3w-pin21-pwm0-pe3"]},
+        "pin_id": {"$ref": "#/$defs/pinId"},
         "token": {"type": "string", "maxLength": 128},
         "confirm": {"type": "boolean"}
       },
@@ -29,10 +31,10 @@
       "type": "object",
       "required": ["id", "label", "pin", "function", "overlay_available", "configured", "ready", "state", "reason", "pinctrl_active"],
       "properties": {
-        "id": {"enum": ["radxa-zero3w-pin21-pwm12-m1", "radxa-zero3w-pin24-pwm13-m1", "orangepi-zero3w-pin21-pwm0-pe3"]},
+        "id": {"$ref": "#/$defs/pinId"},
         "label": {"type": "string"},
-        "pin": {"enum": [21, 24]},
-        "function": {"enum": ["PWM12_M1", "PWM13_M1", "PWM0_PE3"]},
+        "pin": {"type": "integer", "minimum": 1, "maximum": 40},
+        "function": {"type": "string", "minLength": 1},
         "overlay_available": {"type": "boolean"},
         "configured": {"type": "boolean"},
         "ready": {"type": "boolean"},
@@ -67,7 +69,7 @@
           },
           "additionalProperties": true
         },
-        "preview": {"type": "object", "properties": {"state": {"type": "string"}, "pin_id": {"type": "string"}, "overlay_id": {"type": "string"}, "token": {"type": "string"}, "diff": {"type": "string"}, "reboot_required": {"type": "boolean"}}, "additionalProperties": true},
+        "preview": {"type": "object", "properties": {"state": {"type": "string"}, "pin_id": {"$ref": "#/$defs/pinId"}, "overlay_id": {"type": "string"}, "token": {"type": "string"}, "diff": {"type": "string"}, "reboot_required": {"type": "boolean"}}, "additionalProperties": true},
         "result": {"type": "object", "additionalProperties": true}
       },
       "additionalProperties": true

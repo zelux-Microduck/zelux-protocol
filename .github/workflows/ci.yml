@@ -11,7 +11,7 @@ jobs:
         with: {python-version: "3.11"}
       - run: pip install -r requirements-dev.txt
       - run: python tools/validate.py --schemas
-      - run: python tools/test_execution_schema.py
+      - run: python -m unittest discover -s tools -p "test_*.py"
       - run: python tools/package.py
       - uses: actions/upload-artifact@v4
         with: {name: protocol-package, path: dist/}

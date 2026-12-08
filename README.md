@@ -12,6 +12,7 @@ Studio、Device Agent、驱动包和固件包之间的公共契约，当前版�
 - `schemas/fan-inventory.schema.json`：风扇实例清单；单/多风扇由 `instances` 数组表达，同一型号通过 `driver_id` 复用；
 - `schemas/fan-socket.schema.json`：Device Agent 与 root 风扇服务的版本化 JSON 行协议；示例见 `examples/fan-socket-commands.json`；
 - `schemas/fan-pwm-setup.schema.json`：Studio/Device Agent 的物理 PWM 引脚配置流程；逻辑 pin ID、逐引脚 readiness、预览、确认应用与重启状态，不接受任意路径或命令；
+- 从 1.12.0 起，HAT 拓扑按已安装的档案 ID 和接口名绑定风扇。设备运行时校验接口用途和主控引脚能力。见 [HAT 接口契约](docs/hardware-topology.md)。
 - `examples/`：合法消息示例；
 - Python 协商实现位于 `software/zeluxd/protocol.py`。
 
