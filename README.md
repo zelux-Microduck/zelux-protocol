@@ -3,6 +3,7 @@
 Studio、Device Agent、驱动包和固件包之间的公共契约，当前版本见 `VERSION`。
 
 - `schemas/hello.schema.json`：服务端握手；
+- 舵机维护状态 `servos.maintenance` 的关节、刻度及能力由设备提供。见 [中位预览与确认](docs/servo-maintenance.md) 和 [维护档案](schemas/servo-maintenance.schema.json)。
 - `schemas/driver-manifest.schema.json`：驱动包清单；
 - `schemas/firmware-manifest.schema.json`：外设固件包清单；
 - `schemas/robotd-imu.schema.json`：robotd 与设备管理层之间的 IMU 数据契约；

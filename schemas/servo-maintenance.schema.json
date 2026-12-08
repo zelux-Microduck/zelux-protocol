@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Servo maintenance profile",
+  "type": "object",
+  "required": ["schema", "available", "joints"],
+  "properties": {
+    "schema": {"const": "zelux.servo-maintenance/v1"},
+    "available": {"type": "boolean"},
+    "reason": {"type": ["string", "null"]},
+    "profile_id": {"type": "string", "minLength": 1},
+    "layout_id": {"type": ["string", "null"]},
+    "register_map": {"type": ["string", "null"]},
+    "joints": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {"type": "integer", "minimum": 0, "maximum": 253},
+          "name": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "target": {"type": ["integer", "null"]},
+    "unit": {"type": ["string", "null"]},
+    "ticks_per_turn": {"type": ["integer", "null"], "minimum": 1},
+    "position_min": {"type": ["integer", "null"]},
+    "position_max": {"type": ["integer", "null"]},
+    "offset_min": {"type": ["integer", "null"]},
+    "offset_max": {"type": ["integer", "null"]},
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "center": {"type": "boolean"},
+        "restore": {"type": "boolean"},
+        "goal": {"type": "boolean"},
+        "torque": {"type": "boolean"},
+        "read": {"type": "boolean"},
+        "registers": {"type": "boolean"},
+        "software_direction": {"type": "boolean"}
+      }
+    }
+  },
+  "if": {"properties": {"available": {"const": true}}},
+  "then": {
+    "required": ["profile_id", "capabilities"],
+    "properties": {"joints": {"minItems": 1}},
+    "if": {"properties": {"capabilities": {"required": ["center"], "properties": {"center": {"const": true}}}}},
+    "then": {
+      "required": ["target", "unit", "ticks_per_turn", "position_min", "position_max", "offset_min", "offset_max"],
+      "properties": {
+        "target": {"type": "integer"}, "unit": {"type": "string", "minLength": 1},
+        "ticks_per_turn": {"type": "integer"}, "position_min": {"type": "integer"},
+        "position_max": {"type": "integer"}, "offset_min": {"type": "integer"}, "offset_max": {"type": "integer"}
+      }
+    }
+  }
+}

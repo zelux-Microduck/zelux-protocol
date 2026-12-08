@@ -1,0 +1,18 @@
+{
+  "schema": "zelux.servo-maintenance/v1",
+  "profile_id": "example-position-servo",
+  "available": true,
+  "layout_id": null,
+  "joints": [{"id": 7, "name": "pan"}, {"id": 2, "name": "tilt"}],
+  "unit": "ticks",
+  "target": 512,
+  "ticks_per_turn": 1024,
+  "position_min": 0,
+  "position_max": 1023,
+  "offset_min": -511,
+  "offset_max": 511,
+  "capabilities": {
+    "center": true, "restore": true, "goal": false, "torque": true,
+    "read": true, "registers": false, "software_direction": false
+  }
+}
