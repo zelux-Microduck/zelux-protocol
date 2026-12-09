@@ -62,3 +62,9 @@ that profile. Connector names can differ across profiles. A binding requires the
 `fan-pwm-with-optional-tach` usage and matching host capabilities. The catalog may also describe
 I²C and GPIO pairs for display. The D1 profile still validates its revision-specific connector
 set, schematic pin numbers, supply voltage and codec declaration.
+
+D1 profile revision 4 adds a fan use to the J6 GPIO pair. A dual-use connector's
+`fan_signals` maps PWM and tach to its named IO signals. On D1 these roles are
+`io1` (J6.3) and `io2` (J6.4). A board can map two header pins to one PWM
+channel by declaring `pwm_channel_of` on the alternate pin. Such ports cannot
+be bound simultaneously. Older D1 profiles retain their original J6 GPIO use.

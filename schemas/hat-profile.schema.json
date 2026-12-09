@@ -34,7 +34,10 @@
     "allOf": [
       {"if": {"properties": {"version": {"minimum": 2}}},
        "then": {"properties": {"connectors": {"required": ["J5", "J6", "J7", "J8"]}}}},
-      {"if": {"properties": {"version": {"minimum": 3}}}, "then": {"required": ["speaker"]}}
+      {"if": {"properties": {"version": {"minimum": 3}}}, "then": {"required": ["speaker"]}},
+      {"if": {"properties": {"version": {"minimum": 4}}},
+       "then": {"properties": {"connectors": {"properties": {"J6": {"required": ["fan_signals"]}}}}},
+       "else": {"properties": {"connectors": {"properties": {"J6": {"not": {"required": ["fan_signals"]}}}}}}}
     ]
   },
   "$defs": {
@@ -47,6 +50,7 @@
       "properties": {
         "electrical": {"type": "string", "minLength": 1},
         "usage": {"type": "array"},
+        "fan_signals": {"enum": [{"pwm": "io1", "tach": "io2"}, {"pwm": "io2", "tach": "io1"}]},
         "signals": {
           "type": "object", "required": ["ground", "supply"], "maxProperties": 4,
           "properties": {
@@ -61,8 +65,12 @@
       "oneOf": [
         {"properties": {"usage": {"const": ["fan-pwm-with-optional-tach"]}, "signals": {"required": ["pwm", "tach"]}}},
         {"properties": {"usage": {"const": ["i2c"]}, "signals": {"required": ["sda", "scl"]}}},
-        {"properties": {"usage": {"const": ["gpio-pair"]}, "signals": {"required": ["io1", "io2"]}}}
-      ]
+        {"properties": {"usage": {"const": ["gpio-pair"]}, "signals": {"required": ["io1", "io2"]}}},
+        {"required": ["fan_signals"], "properties": {
+          "usage": {"const": ["gpio-pair", "fan-pwm-with-optional-tach"]}, "signals": {"required": ["io1", "io2"]}}}
+      ],
+      "if": {"required": ["fan_signals"]},
+      "then": {"properties": {"usage": {"const": ["gpio-pair", "fan-pwm-with-optional-tach"]}}}
     },
     "d1Connectors": {
       "type": "object", "required": ["J7"], "additionalProperties": false,
@@ -73,7 +81,8 @@
         "J5": {"properties": {"usage": {"const": ["i2c"]}, "signals": {"properties": {
           "sda": {"const": {"connector_pin": 3, "header_pin": 3}}, "scl": {"const": {"connector_pin": 4, "header_pin": 5}}
         }}}},
-        "J6": {"properties": {"usage": {"const": ["gpio-pair"]}, "signals": {"properties": {
+        "J6": {"properties": {"usage": {"enum": [["gpio-pair"], ["gpio-pair", "fan-pwm-with-optional-tach"]]},
+          "fan_signals": {"const": {"pwm": "io1", "tach": "io2"}}, "signals": {"properties": {
           "io1": {"const": {"connector_pin": 3, "header_pin": 7}}, "io2": {"const": {"connector_pin": 4, "header_pin": 29}}
         }}}},
         "J7": {"properties": {"usage": {"const": ["fan-pwm-with-optional-tach"]}, "signals": {"properties": {

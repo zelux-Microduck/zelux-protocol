@@ -64,6 +64,17 @@ class HatSchemaTests(unittest.TestCase):
                 draft["bindings"][0][field] = bad
                 self.assertFalse(bindings.is_valid(draft))
 
+    def test_dual_use_gpio_pair_declares_distinct_fan_roles(self):
+        self.connector["usage"] = ["gpio-pair", "fan-pwm-with-optional-tach"]
+        pins = self.connector["signals"]
+        pins["io1"] = pins.pop("tach")
+        pins["io2"] = pins.pop("pwm")
+        self.assertFalse(self.hats.is_valid(self.profile))
+        self.connector["fan_signals"] = {"pwm": "io2", "tach": "io1"}
+        self.hats.validate(self.profile)
+        self.connector["fan_signals"]["tach"] = "io2"
+        self.assertFalse(self.hats.is_valid(self.profile))
+
     def test_board_pwm_setup_uses_profile_pin_id_and_retains_confirmation(self):
         setup = validator("fan-pwm-setup")
         request = {"module": "fan", "op": "pwm_setup_apply", "pin_id": "fixture-pin15-pwm",
