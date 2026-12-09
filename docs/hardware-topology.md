@@ -68,3 +68,9 @@ D1 profile revision 4 adds a fan use to the J6 GPIO pair. A dual-use connector's
 `io1` (J6.3) and `io2` (J6.4). A board can map two header pins to one PWM
 channel by declaring `pwm_channel_of` on the alternate pin. Such ports cannot
 be bound simultaneously. Older D1 profiles retain their original J6 GPIO use.
+
+A HAT profile can supply `fan_ports_by_board` for the Studio fan selector. Each
+board ID maps connector names to wiring notes. For a matching board, Studio offers
+the listed connectors that support fan PWM on that board and displays the selected
+connector's note. Boards without an entry use the existing catalog behavior.
+D1 revision 5 lists J6 and J7 for Orange Pi Zero 3W.

@@ -50,6 +50,18 @@ class HatSchemaTests(unittest.TestCase):
         self.profile["version"] = 2
         self.assertFalse(self.hats.is_valid(self.profile))
 
+    def test_board_specific_fan_ports_map_connector_names_to_notes(self):
+        self.hats.validate(self.profile)
+        self.profile["fan_ports_by_board"] = {"fixture-board": {"FAN-A": "Check pin 3."}}
+        self.hats.validate(self.profile)
+        for invalid in ({"bad/board": {"FAN-A": "Check pin 3."}},
+                        {"fixture-board": {"bad/port": "Check pin 3."}},
+                        {"fixture-board": {"FAN-A": True}},
+                        {"fixture-board": {"FAN-A": "  "}}):
+            with self.subTest(invalid=invalid):
+                self.profile["fan_ports_by_board"] = invalid
+                self.assertFalse(self.hats.is_valid(self.profile))
+
     def test_topology_binds_by_logical_identifier(self):
         topology = {"schema": "zelux.hardware-topology/v1",
                     "hats": [{"id": "hat1", "profile_id": "fixture-hat",
