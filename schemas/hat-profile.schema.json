@@ -16,10 +16,20 @@
       "properties": {"reference": {"type": "string"}, "header": {"const": "main-40pin"}, "pins": {"const": 40}}
     },
     "speaker": {
-      "const": {
-        "codec": "tlv320aic3104", "amplifier": "pam8406d", "output": "line",
-        "i2c": {"address": 24, "sda": 3, "scl": 5},
-        "i2s": {"bclk": 12, "wclk": 35, "host_out": 40, "host_in": 38}
+      "type": "object", "required": ["codec", "output"], "additionalProperties": false,
+      "properties": {
+        "codec": {"type": "string", "minLength": 1}, "amplifier": {"type": "string", "minLength": 1},
+        "output": {"type": "string", "minLength": 1},
+        "i2c": {
+          "type": "object", "required": ["address", "sda", "scl"], "additionalProperties": false,
+          "properties": {"address": {"type": "integer", "minimum": 0, "maximum": 127},
+            "sda": {"$ref": "#/$defs/headerPin"}, "scl": {"$ref": "#/$defs/headerPin"}}
+        },
+        "i2s": {
+          "type": "object", "required": ["bclk", "wclk", "host_out"], "additionalProperties": false,
+          "properties": {"bclk": {"$ref": "#/$defs/headerPin"}, "wclk": {"$ref": "#/$defs/headerPin"},
+            "host_out": {"$ref": "#/$defs/headerPin"}, "host_in": {"$ref": "#/$defs/headerPin"}}
+        }
       }
     },
     "fan_ports_by_board": {
@@ -38,7 +48,14 @@
   },
   "if": {"properties": {"id": {"const": "elec-rpi-robot-hat-d1"}}},
   "then": {
-    "properties": {"connectors": {"$ref": "#/$defs/d1Connectors"}},
+    "properties": {
+      "connectors": {"$ref": "#/$defs/d1Connectors"},
+      "speaker": {"const": {
+        "codec": "tlv320aic3104", "amplifier": "pam8406d", "output": "line",
+        "i2c": {"address": 24, "sda": 3, "scl": 5},
+        "i2s": {"bclk": 12, "wclk": 35, "host_out": 40, "host_in": 38}
+      }}
+    },
     "allOf": [
       {"if": {"properties": {"version": {"minimum": 2}}},
        "then": {"properties": {"connectors": {"required": ["J5", "J6", "J7", "J8"]}}}},
@@ -49,9 +66,10 @@
     ]
   },
   "$defs": {
+    "headerPin": {"type": "integer", "minimum": 1, "maximum": 40},
     "headerSignal": {
       "type": "object", "required": ["connector_pin", "header_pin"], "additionalProperties": false,
-      "properties": {"connector_pin": {"type": "integer", "minimum": 1}, "header_pin": {"type": "integer", "minimum": 1, "maximum": 40}}
+      "properties": {"connector_pin": {"type": "integer", "minimum": 1}, "header_pin": {"$ref": "#/$defs/headerPin"}}
     },
     "connector": {
       "type": "object", "required": ["usage", "signals", "electrical"], "additionalProperties": false,

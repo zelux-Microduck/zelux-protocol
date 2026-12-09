@@ -62,6 +62,16 @@ class HatSchemaTests(unittest.TestCase):
                 self.profile["fan_ports_by_board"] = invalid
                 self.assertFalse(self.hats.is_valid(self.profile))
 
+    def test_other_hats_can_describe_speaker_wiring_without_selecting_software(self):
+        speaker = {"codec": "fixture-dac", "output": "line", "i2s": {"bclk": 12, "wclk": 35, "host_out": 40}}
+        self.profile["speaker"] = speaker
+        self.hats.validate(self.profile)
+        for field in ("driver_id", "deployment_id", "command"):
+            self.profile["speaker"] = {**speaker, field: "not-wiring"}
+            self.assertFalse(self.hats.is_valid(self.profile))
+        self.profile["speaker"] = {**speaker, "i2s": {**speaker["i2s"], "host_out": 41}}
+        self.assertFalse(self.hats.is_valid(self.profile))
+
     def test_topology_binds_by_logical_identifier(self):
         topology = {"schema": "zelux.hardware-topology/v1",
                     "hats": [{"id": "hat1", "profile_id": "fixture-hat",
@@ -75,6 +85,17 @@ class HatSchemaTests(unittest.TestCase):
                 draft = copy.deepcopy(topology)
                 draft["bindings"][0][field] = bad
                 self.assertFalse(bindings.is_valid(draft))
+
+    def test_speaker_response_uses_generic_controls_and_accepts_legacy_stereo_state(self):
+        api = validator("hardware-api")
+        state = {"available": True, "volume": 30, "muted": False, "can_test": True}
+        api.validate({"ok": True, "speaker": state})
+        api.validate({"ok": True, "speaker": {**state, "line_balanced": True}})
+        api.validate({"ok": True, "speaker": {"available": False, "reason": "Deployment pending"}})
+        for key in ("volume", "muted", "can_test"):
+            with self.subTest(key=key):
+                missing = {name: value for name, value in state.items() if name != key}
+                self.assertFalse(api.is_valid({"ok": True, "speaker": missing}))
 
     def test_dual_use_gpio_pair_declares_distinct_fan_roles(self):
         self.connector["usage"] = ["gpio-pair", "fan-pwm-with-optional-tach"]

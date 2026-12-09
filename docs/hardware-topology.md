@@ -24,11 +24,13 @@ acceptance, not manual identity selection. Unknown/conflicting/unreadable identi
 - `reconcile`: read service inventory after an ambiguous write. Clears the journal only if commit
   is already recorded or all candidate-created instances are absent; otherwise preserve evidence.
   It never replays a write. Residual disabled, unbound fans may be removed explicitly in the fan UI.
-- `speaker_status`: reads the D1 HAT output mixer on Orange Pi Zero 3W with a standard,
-  applied HAT topology and an existing AIC3104 ALSA card. Returns `speaker.available` and
-  a reason if unavailable. Volume is null if the channels disagree.
-  On supported systems, applying a standard D1 mount also requests speaker setup. The
-  image service reads the committed topology and prepares the codec for that board.
+- `speaker_status` reads the driver selected for the applied board/HAT wiring.
+  `available` indicates whether the output controls can be accessed. The driver
+  returns `can_test` and can explain a blocked test in `reason`. The D1 driver
+  also reports the optional `line_balanced` mixer diagnostic and returns a null
+  volume if the channels disagree.
+  For routes with a deployment recipe, the image service reads the applied HAT
+  mount and prepares that route. It tracks the board and speaker route together.
   While playback is unavailable, the optional `speaker.deployment` field reports
   `queued`, `preparing`, `reboot_required` or `error`. The operator controls the reboot.
 - `speaker_retry`: requests another setup attempt for the applied D1 after a deployment
@@ -42,8 +44,8 @@ acceptance, not manual identity selection. Unknown/conflicting/unreadable identi
   same signal so the D1 right-channel speaker terminal receives each note. `test_played` reports
   successful PCM playback; audible output requires confirmation at the robot.
 
-The applied HAT determines the Agent's speaker driver. Studio's test tone, music skills
-and device TTS use its playback device. An unavailable mounted speaker reports an error.
+Studio's test tone, music skills and device TTS use the selected output. An unavailable
+mounted speaker reports an error. The fan connector bindings are validated separately.
 With no speaker mounted, music and TTS retain the system's default output.
 
 Important errors: denied, invalid_topology, not_ready, mapping_mismatch, resource_busy,
@@ -74,3 +76,8 @@ board ID maps connector names to wiring notes. For a matching board, Studio offe
 the listed connectors that support fan PWM on that board and displays the selected
 connector's note. Boards without an entry use the existing catalog behavior.
 D1 revision 5 lists J6 and J7 for Orange Pi Zero 3W.
+
+The optional `speaker` describes the HAT's codec, output and physical wiring.
+The image matches the detected board ID, mounted HAT profile ID and speaker
+description to an installed driver and deployment recipe. Applying a display
+name or editing a fan binding does not change the speaker selection.

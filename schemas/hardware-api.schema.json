@@ -61,7 +61,7 @@
             "can_test": {"type": "boolean"}, "test_played": {"const": true}
           },
           "if": {"properties": {"available": {"const": true}}},
-          "then": {"required": ["volume", "muted", "line_balanced", "can_test"]},
+          "then": {"required": ["volume", "muted", "can_test"]},
           "else": {"required": ["reason"]}
         },
         "token": {"type": "string"}, "plan": {"type": "object"},
