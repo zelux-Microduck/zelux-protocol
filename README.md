@@ -14,6 +14,7 @@ Studio、Device Agent、驱动包和固件包之间的公共契约，当前版�
 - `schemas/fan-pwm-setup.schema.json`：Studio/Device Agent 的物理 PWM 引脚配置流程；逻辑 pin ID、逐引脚 readiness、预览、确认应用与重启状态，不接受任意路径或命令；
 - 从 1.12.0 起，HAT 拓扑按已安装的档案 ID 和接口名绑定风扇。设备运行时校验接口用途和主控引脚能力。见 [HAT 接口契约](docs/hardware-topology.md)。
 - `examples/`：合法消息示例；
+- 麦克风选路、Studio 录音会话和 robotd 的本机 PCM 格式见[主控音频协议](docs/host-audio.md)。
 - Python 协商实现位于 `software/zeluxd/protocol.py`。
 
 规则：新增字段必须可选；删除、改名、改变类型或单位必须提升协议 Major。

@@ -8,7 +8,8 @@
       "type": "object", "required": ["module", "op"], "additionalProperties": false,
       "properties": {
         "module": {"const": "hardware"},
-        "op": {"enum": ["status", "catalog", "preview", "apply", "save_draft", "reconcile", "pwm_preview", "pwm_apply", "pwm_rollback", "speaker_status", "speaker_retry", "speaker_volume", "speaker_mute", "speaker_test"]},
+        "op": {"enum": ["status", "catalog", "preview", "apply", "save_draft", "reconcile", "pwm_preview", "pwm_apply", "pwm_rollback", "speaker_status", "speaker_retry", "speaker_volume", "speaker_mute", "speaker_test", "microphone_status", "microphone_select"]},
+        "source": {"type": "string", "minLength": 1, "maxLength": 64},
         "volume": {"type": "integer", "minimum": 0, "maximum": 100},
         "muted": {"type": "boolean"},
         "request": {
@@ -27,6 +28,7 @@
         "token": {"type": "string", "maxLength": 128}, "confirm": {"type": "boolean"}
       },
       "dependentSchemas": {
+        "source": {"properties": {"op": {"const": "microphone_select"}}},
         "volume": {"properties": {"op": {"const": "speaker_volume"}}},
         "muted": {"properties": {"op": {"const": "speaker_mute"}}}
       },
@@ -37,7 +39,8 @@
         {"if": {"properties": {"op": {"enum": ["pwm_preview", "pwm_apply", "pwm_rollback"]}}}, "then": {"required": ["device_id"]}},
         {"if": {"properties": {"op": {"const": "speaker_volume"}}}, "then": {"required": ["volume"], "propertyNames": {"enum": ["module", "op", "volume"]}}},
         {"if": {"properties": {"op": {"const": "speaker_mute"}}}, "then": {"required": ["muted"], "propertyNames": {"enum": ["module", "op", "muted"]}}},
-        {"if": {"properties": {"op": {"enum": ["speaker_status", "speaker_test", "speaker_retry"]}}}, "then": {"propertyNames": {"enum": ["module", "op"]}}}
+        {"if": {"properties": {"op": {"const": "microphone_select"}}}, "then": {"required": ["source"], "propertyNames": {"enum": ["module", "op", "source"]}}},
+        {"if": {"properties": {"op": {"enum": ["speaker_status", "speaker_test", "speaker_retry", "microphone_status"]}}}, "then": {"propertyNames": {"enum": ["module", "op"]}}}
       ]
     },
     "board": {
@@ -51,6 +54,14 @@
     "response": {
       "type": "object", "required": ["ok"], "properties": {
         "ok": {"type": "boolean"}, "code": {"type": "string"}, "error": {"type": "string"},
+        "microphone": {
+          "type": "object", "required": ["available", "source", "sources"],
+          "properties": {
+            "available": {"type": "boolean"}, "reason": {"type":"string"}, "source": {"type":["string","null"]},
+            "sources": {"type":"array","items":{"type":"object","required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string"}}}},
+            "format": {"type":"object","properties":{"rate":{"type":"integer"},"channels":{"type":"integer"},"channel":{"enum":["left","right","mix"]}}}
+          }
+        },
         "speaker": {
           "type": "object", "required": ["available"], "additionalProperties": false,
           "properties": {
