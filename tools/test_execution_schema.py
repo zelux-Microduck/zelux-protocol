@@ -29,6 +29,18 @@ class ExecutionSchemaTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.validator.validate(self.example)
 
+    def test_only_a_confirmed_stand_request_can_be_ready_for_walking(self):
+        stand = {'request_id': 3, 'phase': 'standing', 'posture': 'upright',
+                 'reason': None, 'walk_ready': True}
+        self.example['execution']['ground_recovery'] = stand
+        self.validator.validate(self.example)
+        for field, value in [('phase', 'assessing'), ('request_id', 0), ('request_id', -1)]:
+            with self.subTest(field=field, value=value):
+                bad = copy.deepcopy(self.example)
+                bad['execution']['ground_recovery'][field] = value
+                with self.assertRaises(ValidationError):
+                    self.validator.validate(bad)
+
 
 if __name__ == '__main__':
     unittest.main()

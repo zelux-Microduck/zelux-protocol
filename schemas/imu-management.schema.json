@@ -78,6 +78,20 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "groundRecovery": {
+      "type": "object",
+      "required": ["request_id", "phase", "posture", "reason", "walk_ready"],
+      "properties": {
+        "request_id": {"type": "integer", "minimum": 0},
+        "phase": {"enum": ["idle", "assessing", "recovering", "confirming", "standing", "failed"]},
+        "posture": {"type": ["string", "null"]},
+        "reason": {"type": ["string", "null"]},
+        "walk_ready": {"type": "boolean"},
+        "policy_active": {"type": "boolean"}
+      },
+      "if": {"properties": {"walk_ready": {"const": true}}},
+      "then": {"properties": {"phase": {"const": "standing"}, "request_id": {"minimum": 1}}}
+    },
     "policyExecution": {
       "type": "object",
       "required": [
@@ -93,6 +107,7 @@
         "battery_age_ms"
       ],
       "properties": {
+        "ground_recovery": {"$ref": "#/$defs/groundRecovery"},
         "profile": {
           "type": "string"
         },
