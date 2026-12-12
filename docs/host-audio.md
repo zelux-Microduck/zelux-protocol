@@ -6,9 +6,13 @@ Studio 从状态快照的 `ai.capture.version >= 1` 识别带会话的录音。�
 
 Studio 的 `ai.voice_stop` 取消当前连接的语音对话或背景唤醒对话并中断播报。音乐及机器人运动各有独立控制。已有的 `ai.stop` 保留其原有急停语义。
 
+`ai.op` 的 `config` 操作返回 `voices` 列表供客户端选择或试听。音色 `local-duck` 复用本地华妍模型，经 ffmpeg 处理后交给主控音频服务播放。试听传入 `{op:"voice_preview", voice_id:"local-duck"}`，保存音色传入 `{op:"config", voice_id:"local-duck"}`。
+
 ### 唤醒提示
 
 `ai.capture.wake_enabled` 和 `wake_keyword` 是已保存的设置。`wake_monitoring` 表示主控当前持有唤醒订阅且可检测词。客户端可用它区分“已开启”和“正在等待唤醒”。
+
+支持自适应收音的 Agent 在 `config` 回执中提供布尔字段 `adaptive_speech_threshold`，默认关闭。写入 `true` 后，下次语音唤醒会根据唤醒前的环境底噪判断问句的起止，底噪样本不足时使用原门限。按住说话仍由按下和松开划定录音。客户端只在 Agent 提供此字段时显示和保存开关。
 
 关键词命中后发送事件 `ai.wake {label}`。主控接好问句录音并播放短提示音，随后通过 `ai.wake_ready {session_id, cue}` 通知界面可以提问。`cue` 为 `written` 表示播放端完成写入，实际听感受硬件音量和静音影响。播放不可用或超时时仍然接收问句。快照的 `ai.capture.phase` 在提示音阶段为 `wake_feedback`，可提问时为 `listening`。旧版 Agent 缺少这些字段时，页面仍可使用按住说话。
 
