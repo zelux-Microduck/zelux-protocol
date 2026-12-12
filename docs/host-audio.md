@@ -8,6 +8,12 @@ Studio 的 `ai.voice_stop` 取消当前连接的语音对话或背景唤醒对�
 
 `ai.op` 的 `config` 操作返回 `voices` 列表供客户端选择或试听。音色 `local-duck` 复用本地华妍模型，经 ffmpeg 处理后交给主控音频服务播放。试听传入 `{op:"voice_preview", voice_id:"local-duck"}`，保存音色传入 `{op:"config", voice_id:"local-duck"}`。
 
+### 云端聊天的本轮回退
+
+`ai.op config` 的可选布尔字段 `cloud_fallback_local` 默认是 `false`。Studio 在 Agent 提供此字段且选中云端模型时显示开关。打开后，打字、按住说话、唤醒后的问句共用同一规则。云端在首段文字前超时、断连、返回 HTTP 408、500、502、503、504，或在事件流中报告 `server_error`、`service_unavailable` 时，Agent 通过本机模型服务的 `/models` 核对配置的 `local_model`，就绪后用同一轮对话向它请求一次。下一轮仍优先使用云端。密钥、模型名、额度和接口配置错误按原错误报告。设置里的模型测试始终测试所选模型。
+
+模型生成的 `ai.delta`、`ai.reply` 和打字回执带有 `turn`、`model` 和 `model_route`。路由值为 `cloud`、`local` 或 `local_fallback`。客户端按连接和轮次合并流式内容、最终事件与命令回执。流在输出文字后中断时，最终事件和回执包含已有文字及 `interrupted:true`。Agent 保留已排队的语音并结束本轮。只有完整的模型回复才能交给技能路由，运动技能沿用原有确认流程。ASR、TTS 和音频设备的选择独立于聊天回退。
+
 ### 唤醒提示
 
 `ai.capture.wake_enabled` 和 `wake_keyword` 是已保存的设置。`wake_monitoring` 表示主控当前持有唤醒订阅且可检测词。客户端可用它区分“已开启”和“正在等待唤醒”。
